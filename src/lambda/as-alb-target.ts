@@ -70,7 +70,7 @@ export class AsAlbTarget extends NonConstruct {
         if (props.environment === undefined) {
             props.environment = {};
         }
-        const url = `https://${bucket.bucketDomainName}`;
+        const url = `https://${bucket.bucketRegionalDomainName}`;
         props.environment['S3_ASSET_URL'] = url;
         props.environment['ASSET_URL'] = url;
     }
@@ -92,7 +92,7 @@ export class AsAlbTarget extends NonConstruct {
             allowedOrigins: [
                 `https://${props.certificateProps?.domainName}`,
             ],
-            allowedMethods: [HttpMethods.GET],
+            allowedMethods: [HttpMethods.GET, HttpMethods.HEAD],
             allowedHeaders: ['*'],
             maxAge: 3000
         }];
