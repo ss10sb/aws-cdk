@@ -7,7 +7,7 @@ import {ISecret} from "aws-cdk-lib/aws-secretsmanager";
 import {NonConstruct} from "../core/non-construct";
 import {NameIncrementer} from "../utils/name-incrementer";
 import {Construct} from "constructs";
-import {AssetOptions, Duration, RemovalPolicy} from "aws-cdk-lib";
+import {AssetOptions, Duration, RemovalPolicy, Size} from "aws-cdk-lib";
 import {LaravelHandler} from "./bref-definitions";
 import {ILogGroup, LogGroup, RetentionDays} from "aws-cdk-lib/aws-logs";
 import fs from "fs";
@@ -21,6 +21,7 @@ import {S3AccessPoint} from "../nfs/s3-access-point";
 export interface CoreFunctionProps {
     readonly appPath: string;
     readonly lambdaMemorySize?: number;
+    readonly ephemeralStorageSize?: number;
     readonly reservedConcurrentExecutions?: number;
     readonly scheduledEvents?: ScheduledEventProps[];
     readonly provisionedConcurrency?: ProvisionedConcurrencyProps;
@@ -165,8 +166,16 @@ export class CoreFunction<PropsType extends CoreFunctionProps> extends NonConstr
             logGroup: this.createLogGroup(funcName),
             memorySize: props.lambdaMemorySize ?? this.defaults.memorySize,
             reservedConcurrentExecutions: props.reservedConcurrentExecutions,
-            filesystem: this.getFileSystem(props)
+            filesystem: this.getFileSystem(props),
+            ephemeralStorageSize: this.getEphemeralStorageSize(props)
         };
+    }
+
+    protected getEphemeralStorageSize(props: PropsType): Size | undefined {
+        if (props.ephemeralStorageSize) {
+            return Size.gibibytes(props.ephemeralStorageSize);
+        }
+        return undefined;
     }
 
     protected getHandler(props: PropsType): string {
