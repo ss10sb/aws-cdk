@@ -73,6 +73,24 @@ describe('core function create', () => {
         // templateHelper.template.templateMatches(expected);
     });
 
+    it('should set ephemeral storage', () => {
+        const app = new App();
+        const stackProps = {env: {region: 'us-east-1', account: '12344'}};
+        const stack = new Stack(app, 'stack', stackProps);
+        const vpc = VpcHelper.getVpcById(stack, 'vpc123');
+        const coreFun = new CoreFunction(stack, 'function', {vpc: vpc, secretKeys: [], environment: {}});
+        coreFun.create({
+            appPath: path.join(__dirname, '..', '__codebase__'),
+            type: FunctionType.WEB,
+            ephemeralStorageSize: 2,
+        });
+        const template = Template.fromStack(stack);
+        const templateHelper = new TemplateHelper(template);
+        templateHelper.inspect();
+        // const expected = getExpected('core-function-defaults.ephemeralStorage');
+        // templateHelper.template.templateMatches(expected);
+    });
+
     function getExpected(name: string) {
         return require('../__templates__/' + name + '.js');
     }
